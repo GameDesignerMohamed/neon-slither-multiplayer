@@ -288,15 +288,27 @@ const tickInterval = setInterval(() => {
   for (const s of allSnakes) {
     if (!s.alive) continue;
     const result = s.update(dt, orbField, snakeHash);
-    if (result && result.droppedOrb) {
-      const spawned = orbField.spawnAt(result.droppedOrb.x, result.droppedOrb.z, s.colorHex);
-      events.push({
-        t: 'os',
-        id: spawned.id,
-        x: round1(spawned.x),
-        z: round1(spawned.z),
-        c: spawned.colorHex,
-      });
+    if (result) {
+      if (result.eatResult) {
+        events.push({ t: 'oe', id: result.eatResult.eaten.id });
+        events.push({
+          t: 'os',
+          id: result.eatResult.spawned.id,
+          x: round1(result.eatResult.spawned.x),
+          z: round1(result.eatResult.spawned.z),
+          c: result.eatResult.spawned.colorHex,
+        });
+      }
+      if (result.droppedOrb) {
+        const spawned = orbField.spawnAt(result.droppedOrb.x, result.droppedOrb.z, s.colorHex);
+        events.push({
+          t: 'os',
+          id: spawned.id,
+          x: round1(spawned.x),
+          z: round1(spawned.z),
+          c: spawned.colorHex,
+        });
+      }
     }
   }
 

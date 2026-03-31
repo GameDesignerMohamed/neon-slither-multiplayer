@@ -980,6 +980,9 @@
           case 'sp': // spawn
             this.onSpawn(ev);
             break;
+          case 'oe': // orb eaten
+            this.orbManager.removeOrb(ev.id);
+            break;
           case 'os': // orb spawn
             this.orbManager.addOrb(ev.id, ev.x, ev.z, ev.c);
             break;

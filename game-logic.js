@@ -17,7 +17,7 @@ export const BOOST_MULT = 1.75;
 export const TURN_RATE = 2.6;
 export const BOOST_MASS_LOSS_PER_SEC = 2.1;
 export const BOOST_MIN_LENGTH = 18;
-export const AI_COUNT = 14;
+export const AI_COUNT = 3;
 export const CELL_SIZE = 6.0;
 
 // ---- Utility functions ----
@@ -225,18 +225,17 @@ export class ServerSnake {
     this._updateSegmentPositions();
 
     // Eat orbs
-    const eaten = orbField.tryEat(this.pos, HEAD_RADIUS);
-    if (eaten) {
+    const eatResult = orbField.tryEat(this.pos, HEAD_RADIUS);
+    if (eatResult) {
       this.targetSegments += 2;
     }
 
     // Boost mass loss
+    let droppedOrb = null;
     if (wantsBoost) {
       this._boostLossAcc += dt * BOOST_MASS_LOSS_PER_SEC;
       this._boostDropAcc += dt * 9.0;
 
-      // Drop orbs behind
-      let droppedOrb = null;
       if (this._boostDropAcc >= 1.0) {
         this._boostDropAcc -= 1.0;
         const tailPos =
@@ -259,14 +258,12 @@ export class ServerSnake {
           );
         }
       }
-
-      return { droppedOrb }; // server uses this to spawn an orb
     } else {
       this._boostLossAcc *= Math.pow(0.1, dt);
       this._boostDropAcc *= Math.pow(0.3, dt);
     }
 
-    return null;
+    return { droppedOrb, eatResult };
   }
 
   _updateSegmentPositions() {
