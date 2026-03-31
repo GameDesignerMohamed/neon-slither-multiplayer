@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="utf-8"/>
-  <meta name="viewport" content="width=device-width,initial-scale=1"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"/>
   <title>Neon Slither 3D — Multiplayer</title>
   <style>
     :root{
@@ -14,10 +14,10 @@
       --accent:#41f3ff;
       --danger:#ff4bd8;
     }
-    html,body{height:100%; margin:0; background:var(--bg); overflow:hidden; font-family:system-ui,-apple-system,Segoe UI,Roboto,Ubuntu,Cantarell,Noto Sans,Helvetica,Arial,sans-serif;}
-    canvas{display:block;}
+    html,body{height:100%; margin:0; background:var(--bg); overflow:hidden; overscroll-behavior:none; font-family:system-ui,-apple-system,Segoe UI,Roboto,Ubuntu,Cantarell,Noto Sans,Helvetica,Arial,sans-serif;}
+    canvas{display:block; touch-action:none;}
     #hud{position:fixed; inset:0; pointer-events:none; color:var(--text);}
-    #topLeft{position:absolute; top:12px; left:12px; display:flex; flex-direction:column; gap:10px;}
+    #topLeft{position:absolute; top:calc(env(safe-area-inset-top, 0px) + 12px); left:calc(env(safe-area-inset-left, 0px) + 12px); display:flex; flex-direction:column; gap:10px;}
     .panel{background:var(--panel); border:1px solid rgba(80,140,200,.25); border-radius:10px; padding:10px 12px; backdrop-filter: blur(8px); box-shadow:0 6px 30px rgba(0,0,0,.35)}
     .panel h3{margin:0 0 8px 0; font-size:13px; letter-spacing:.08em; text-transform:uppercase; color:#bfe6ff; opacity:.9}
     #stats{display:flex; gap:14px; align-items:baseline; flex-wrap:wrap;}
@@ -27,10 +27,10 @@
     #leaderboard li{margin:4px 0}
     #leaderboard .me{color:var(--accent)}
 
-    #help{position:absolute; bottom:12px; left:12px; max-width:460px; background:var(--panel2); border:1px solid rgba(80,140,200,.2); border-radius:10px; padding:10px 12px; font-size:12px; color:rgba(200,230,255,.75)}
+    #help{position:absolute; bottom:calc(env(safe-area-inset-bottom, 0px) + 12px); left:calc(env(safe-area-inset-left, 0px) + 12px); max-width:460px; background:var(--panel2); border:1px solid rgba(80,140,200,.2); border-radius:10px; padding:10px 12px; font-size:12px; color:rgba(200,230,255,.75)}
     #help b{color:rgba(220,245,255,.95)}
 
-    #minimapWrap{position:absolute; right:12px; bottom:12px; width:190px; height:190px; pointer-events:none;}
+    #minimapWrap{position:absolute; right:calc(env(safe-area-inset-right, 0px) + 12px); bottom:calc(env(safe-area-inset-bottom, 0px) + 12px); width:190px; height:190px; pointer-events:none;}
     #minimap{width:100%; height:100%; background:rgba(8,10,16,.55); border:1px solid rgba(80,140,200,.25); border-radius:10px; box-shadow:0 6px 30px rgba(0,0,0,.35)}
 
     #centerMsg{position:absolute; inset:0; display:flex; align-items:center; justify-content:center; pointer-events:none;}
@@ -40,8 +40,8 @@
     #gameOver .row{display:flex; gap:10px; justify-content:center; flex-wrap:wrap; margin-top:12px}
     #gameOver button{cursor:pointer; border:1px solid rgba(160,220,255,.35); background:rgba(20,30,50,.7); color:#e9f6ff; padding:10px 14px; border-radius:12px; font-weight:700; letter-spacing:.02em}
     #gameOver button:hover{border-color:rgba(160,220,255,.55); background:rgba(30,45,70,.75)}
-    #watermark{position:absolute; top:12px; right:12px; font-size:11px; color:rgba(200,230,255,.35)}
-    #warn{position:absolute; top:12px; left:50%; transform:translateX(-50%); font-size:12px; color:rgba(255,255,255,.75); background:rgba(0,0,0,.25); padding:6px 10px; border-radius:10px; border:1px solid rgba(255,255,255,.12); display:none; pointer-events:auto; cursor:pointer;}
+    #watermark{position:absolute; top:calc(env(safe-area-inset-top, 0px) + 12px); right:calc(env(safe-area-inset-right, 0px) + 12px); font-size:11px; color:rgba(200,230,255,.35)}
+    #warn{position:absolute; top:calc(env(safe-area-inset-top, 0px) + 12px); left:50%; transform:translateX(-50%); font-size:12px; color:rgba(255,255,255,.75); background:rgba(0,0,0,.25); padding:6px 10px; border-radius:10px; border:1px solid rgba(255,255,255,.12); display:none; pointer-events:auto; cursor:pointer;}
 
     /* Name input overlay */
     #nameOverlay{position:fixed; inset:0; display:flex; align-items:center; justify-content:center; background:rgba(6,7,11,0.92); z-index:100; pointer-events:auto;}
@@ -52,6 +52,134 @@
     #nameBox input:focus{border-color:var(--accent)}
     #nameBox button{width:100%; padding:12px; border:1px solid rgba(65,243,255,.4); background:rgba(20,30,50,.7); color:#e9f6ff; font-size:16px; font-weight:700; border-radius:12px; cursor:pointer; letter-spacing:.04em}
     #nameBox button:hover{border-color:rgba(65,243,255,.7); background:rgba(30,45,70,.8)}
+    #nameBox input, #nameBox button, #gameOver button{touch-action:manipulation}
+
+    #touchControls{
+      position:absolute;
+      left:0;
+      right:0;
+      bottom:0;
+      display:none;
+      justify-content:space-between;
+      align-items:flex-end;
+      padding:
+        0
+        calc(env(safe-area-inset-right, 0px) + 16px)
+        calc(env(safe-area-inset-bottom, 0px) + 14px)
+        calc(env(safe-area-inset-left, 0px) + 16px);
+      pointer-events:none;
+      z-index:3;
+    }
+    .touch-mode #touchControls{display:flex}
+    .touchPad{
+      position:relative;
+      width:min(34vw, 148px);
+      height:min(34vw, 148px);
+      border-radius:50%;
+      border:1px solid rgba(90,180,255,.28);
+      background:
+        radial-gradient(circle at 50% 35%, rgba(65,243,255,.2), rgba(10,14,22,.78) 58%, rgba(4,6,10,.92) 100%);
+      box-shadow:
+        inset 0 0 24px rgba(65,243,255,.12),
+        0 8px 28px rgba(0,0,0,.4);
+      pointer-events:auto;
+      touch-action:none;
+      user-select:none;
+      -webkit-user-select:none;
+    }
+    .touchPadRing{
+      position:absolute;
+      inset:16%;
+      border-radius:50%;
+      border:1px solid rgba(180,235,255,.16);
+      box-shadow:inset 0 0 18px rgba(65,243,255,.12);
+    }
+    #steerKnob{
+      position:absolute;
+      left:50%;
+      top:50%;
+      width:min(15vw, 62px);
+      height:min(15vw, 62px);
+      border-radius:50%;
+      transform:translate(-50%, -50%);
+      background:radial-gradient(circle at 35% 30%, rgba(255,255,255,.92), rgba(65,243,255,.72) 42%, rgba(32,78,140,.95) 100%);
+      box-shadow:
+        0 0 18px rgba(65,243,255,.35),
+        inset 0 0 14px rgba(255,255,255,.2);
+      transition:transform 40ms linear;
+    }
+    .touchLabel{
+      position:absolute;
+      left:50%;
+      bottom:14px;
+      transform:translateX(-50%);
+      font-size:11px;
+      letter-spacing:.14em;
+      text-transform:uppercase;
+      color:rgba(215,240,255,.72);
+      pointer-events:none;
+    }
+    #boostBtn{
+      min-width:min(30vw, 138px);
+      height:min(23vw, 110px);
+      padding:0 20px;
+      border-radius:26px;
+      border:1px solid rgba(255,110,210,.34);
+      background:
+        linear-gradient(180deg, rgba(255,75,216,.26), rgba(38,14,54,.9));
+      color:#fff3ff;
+      font-size:17px;
+      font-weight:800;
+      letter-spacing:.12em;
+      text-transform:uppercase;
+      box-shadow:
+        inset 0 0 18px rgba(255,120,225,.18),
+        0 10px 26px rgba(0,0,0,.4);
+      pointer-events:auto;
+      touch-action:none;
+      user-select:none;
+      -webkit-user-select:none;
+    }
+    #boostBtn.active{
+      border-color:rgba(255,160,230,.72);
+      background:linear-gradient(180deg, rgba(255,105,224,.44), rgba(68,22,84,.96));
+      box-shadow:
+        0 0 28px rgba(255,75,216,.25),
+        inset 0 0 24px rgba(255,180,238,.22);
+    }
+
+    @media (pointer:coarse), (max-width:900px){
+      #topLeft{gap:8px; max-width:min(70vw, 286px);}
+      .panel{padding:8px 10px;}
+      .panel h3{font-size:11px}
+      #stats{gap:10px}
+      #stats .kv{font-size:12px}
+      #stats .kv b{font-size:15px}
+      #leaderboard ol{font-size:12px; padding-left:16px}
+      #help{display:none}
+      #watermark{
+        top:auto;
+        bottom:calc(env(safe-area-inset-bottom, 0px) + 118px);
+        right:calc(env(safe-area-inset-right, 0px) + 18px);
+        max-width:42vw;
+        text-align:right;
+        color:rgba(200,230,255,.58);
+        font-size:12px;
+      }
+      #minimapWrap{
+        width:136px;
+        height:136px;
+        bottom:calc(env(safe-area-inset-bottom, 0px) + 132px);
+      }
+      #gameOver{
+        width:min(420px, calc(100% - 24px));
+        padding:16px 18px;
+      }
+    }
+
+    @media (pointer:coarse) and (max-height:740px){
+      #leaderboard{display:none}
+    }
   </style>
 </head>
 <body>
@@ -92,6 +220,15 @@
     </div>
 
     <div id="minimapWrap"><canvas id="minimap" width="190" height="190"></canvas></div>
+
+    <div id="touchControls">
+      <div id="steerPad" class="touchPad" aria-label="Steer">
+        <div class="touchPadRing"></div>
+        <div id="steerKnob"></div>
+        <div class="touchLabel">Steer</div>
+      </div>
+      <button id="boostBtn" type="button">Boost</button>
+    </div>
 
     <div id="centerMsg">
       <div id="gameOver">
@@ -173,6 +310,9 @@
         this.right = false;
         this.up = false;
         this.down = false;
+        this.keyboardBoost = false;
+        this.touchBoost = false;
+        this.touchSteer = 0;
         this.boost = false;
 
         window.addEventListener('keydown', (e) => this.onKey(e, true));
@@ -184,16 +324,25 @@
         if (['ArrowRight', 'KeyD'].includes(k)) this.right = isDown;
         if (['ArrowUp', 'KeyW'].includes(k)) this.up = isDown;
         if (['ArrowDown', 'KeyS'].includes(k)) this.down = isDown;
-        if (k === 'Space') this.boost = isDown;
+        if (k === 'Space') this.keyboardBoost = isDown;
+        this.boost = this.keyboardBoost || this.touchBoost;
         if (['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'KeyW', 'KeyA', 'KeyS', 'KeyD', 'Space'].includes(k)) {
           e.preventDefault();
         }
+      }
+      setTouchSteer(value) {
+        this.touchSteer = clamp(value, -1, 1);
+      }
+      setTouchBoost(isDown) {
+        this.touchBoost = !!isDown;
+        this.boost = this.keyboardBoost || this.touchBoost;
       }
       getSteer() {
         let x = 0;
         if (this.left) x -= 1;
         if (this.right) x += 1;
-        return clamp(x, -1, 1);
+        if (x !== 0) return clamp(x, -1, 1);
+        return this.touchSteer;
       }
     }
 
@@ -661,9 +810,17 @@
           goSummary: document.getElementById('goSummary'),
           restart: document.getElementById('restart'),
           warn: document.getElementById('warn'),
+          help: document.getElementById('help'),
+          watermark: document.getElementById('watermark'),
           minimap: document.getElementById('minimap'),
           minimapCtx: document.getElementById('minimap').getContext('2d'),
+          touchControls: document.getElementById('touchControls'),
+          steerPad: document.getElementById('steerPad'),
+          steerKnob: document.getElementById('steerKnob'),
+          boostBtn: document.getElementById('boostBtn'),
         };
+        this.defaultHelpHTML = this.ui.help.innerHTML;
+        this.defaultWatermarkHTML = this.ui.watermark.innerHTML;
 
         // Three.js
         this.canvas = document.createElement('canvas');
@@ -698,6 +855,9 @@
         this.prediction = new PredictionState();
         this.inputSeq = 0;
         this.input = new Input();
+        this.isTouchDevice = this._detectTouchDevice();
+        this.touchSteerPointerId = null;
+        this.touchBoostPointerId = null;
 
         // Input throttle (20/sec)
         this.lastInputSend = 0;
@@ -734,6 +894,8 @@
         this.ui.warn.addEventListener('click', () => {
           if (!this.connected) this.connect();
         });
+        this._applyTouchMode();
+        this._bindTouchControls();
 
         // Renderer
         this.renderer = null;
@@ -755,6 +917,107 @@
         this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
         this.renderer.toneMappingExposure = 1.15;
         this._onResize();
+      }
+
+      _detectTouchDevice() {
+        return (window.matchMedia && window.matchMedia('(pointer: coarse)').matches)
+          || navigator.maxTouchPoints > 0
+          || 'ontouchstart' in window;
+      }
+
+      _applyTouchMode() {
+        document.body.classList.toggle('touch-mode', this.isTouchDevice);
+        if (this.isTouchDevice) {
+          this.ui.watermark.textContent = 'Drag to steer • Hold boost';
+          this.ui.help.innerHTML = '<b>Mobile:</b> Drag the left pad to steer, hold <b>Boost</b> on the right, and avoid the glowing boundary.';
+          return;
+        }
+        this.ui.watermark.innerHTML = this.defaultWatermarkHTML;
+        this.ui.help.innerHTML = this.defaultHelpHTML;
+      }
+
+      _bindTouchControls() {
+        const steerPad = this.ui.steerPad;
+        const steerKnob = this.ui.steerKnob;
+        const boostBtn = this.ui.boostBtn;
+        if (!steerPad || !steerKnob || !boostBtn) return;
+
+        const updateKnob = (dx, dy) => {
+          steerKnob.style.transform = `translate(calc(-50% + ${dx.toFixed(1)}px), calc(-50% + ${dy.toFixed(1)}px))`;
+        };
+
+        const updateSteer = (clientX, clientY) => {
+          const rect = steerPad.getBoundingClientRect();
+          const radius = Math.min(rect.width, rect.height) * 0.32;
+          const centerX = rect.left + rect.width / 2;
+          const centerY = rect.top + rect.height / 2;
+          let dx = clientX - centerX;
+          let dy = clientY - centerY;
+          const dist = Math.hypot(dx, dy) || 1;
+
+          if (dist > radius) {
+            const scale = radius / dist;
+            dx *= scale;
+            dy *= scale;
+          }
+
+          const steer = Math.abs(dx / radius) < 0.12 ? 0 : clamp(dx / radius, -1, 1);
+          this.input.setTouchSteer(steer);
+          updateKnob(dx, dy);
+        };
+
+        const resetSteer = (pointerId = null) => {
+          if (pointerId !== null && pointerId !== this.touchSteerPointerId) return;
+          this.touchSteerPointerId = null;
+          this.input.setTouchSteer(0);
+          updateKnob(0, 0);
+        };
+
+        const stopBoost = (pointerId = null) => {
+          if (pointerId !== null && pointerId !== this.touchBoostPointerId) return;
+          this.touchBoostPointerId = null;
+          boostBtn.classList.remove('active');
+          this.input.setTouchBoost(false);
+        };
+
+        steerPad.addEventListener('pointerdown', (e) => {
+          if (!this.isTouchDevice) return;
+          e.preventDefault();
+          this.touchSteerPointerId = e.pointerId;
+          steerPad.setPointerCapture?.(e.pointerId);
+          updateSteer(e.clientX, e.clientY);
+        });
+        steerPad.addEventListener('pointermove', (e) => {
+          if (e.pointerId !== this.touchSteerPointerId) return;
+          e.preventDefault();
+          updateSteer(e.clientX, e.clientY);
+        });
+        steerPad.addEventListener('pointerup', (e) => {
+          e.preventDefault();
+          resetSteer(e.pointerId);
+        });
+        steerPad.addEventListener('pointercancel', (e) => resetSteer(e.pointerId));
+        steerPad.addEventListener('lostpointercapture', () => resetSteer());
+
+        boostBtn.addEventListener('pointerdown', (e) => {
+          if (!this.isTouchDevice) return;
+          e.preventDefault();
+          this.touchBoostPointerId = e.pointerId;
+          boostBtn.classList.add('active');
+          boostBtn.setPointerCapture?.(e.pointerId);
+          this.input.setTouchBoost(true);
+        });
+        boostBtn.addEventListener('pointerup', (e) => {
+          e.preventDefault();
+          stopBoost(e.pointerId);
+        });
+        boostBtn.addEventListener('pointercancel', (e) => stopBoost(e.pointerId));
+        boostBtn.addEventListener('lostpointercapture', () => stopBoost());
+
+        window.addEventListener('blur', () => {
+          resetSteer();
+          stopBoost();
+        });
       }
 
       _setupWorld() {
@@ -1314,6 +1577,11 @@
       _onResize() {
         const w = window.innerWidth;
         const h = window.innerHeight;
+        const touchMode = this._detectTouchDevice();
+        if (touchMode !== this.isTouchDevice) {
+          this.isTouchDevice = touchMode;
+          this._applyTouchMode();
+        }
         this.camera.aspect = w / h;
         this.camera.updateProjectionMatrix();
         if (this.renderer) {
