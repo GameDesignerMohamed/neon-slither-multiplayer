@@ -137,15 +137,22 @@ describe('ServerSnake movement', () => {
     const orbs = makeOrbField();
     orbs.rebuildHash();
     const hash = makeSnakeHash();
+    let deathResult = null;
 
     // Several updates to push it past the boundary
     for (let i = 0; i < 20; i++) {
-      snake.update(0.05, orbs, hash);
+      deathResult = snake.update(0.05, orbs, hash);
       if (!snake.alive) break;
     }
 
     assert.equal(snake.alive, false);
     assert.equal(snake.deathReason, 'Boundary');
+    assert.equal(deathResult?.death?.reason, 'Boundary');
+    assert.ok(
+      Array.isArray(deathResult?.death?.orbPositions) &&
+        deathResult.death.orbPositions.length > 0,
+      'Boundary death should return orb positions for server events'
+    );
   });
 });
 

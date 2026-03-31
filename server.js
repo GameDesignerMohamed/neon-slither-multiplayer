@@ -248,21 +248,6 @@ wss.on('connection', (ws) => {
     // Remove from allSnakes
     const idx = allSnakes.indexOf(player.snake);
     if (idx !== -1) allSnakes.splice(idx, 1);
-
-    // Spawn a replacement AI after 5 seconds
-    setTimeout(() => {
-      const a = Math.random() * Math.PI * 2;
-      const r = Math.sqrt(Math.random()) * WORLD_RADIUS * 0.75 + 18;
-      const aiSnake = new ServerSnake(nextPlayerId++, {
-        name: `Neon-${nextPlayerId - 1}`,
-        x: Math.cos(a) * r,
-        z: Math.sin(a) * r,
-        heading: rand(0, Math.PI * 2),
-        initialSegments: randInt(20, 34),
-      });
-      allSnakes.push(aiSnake);
-      console.log(`[ai] spawned replacement AI ${aiSnake.id}`);
-    }, 5000);
   });
 });
 
@@ -289,6 +274,26 @@ const tickInterval = setInterval(() => {
     if (!s.alive) continue;
     const result = s.update(dt, orbField, snakeHash);
     if (result) {
+      if (result.death) {
+        for (const op of result.death.orbPositions) {
+          const spawned = orbField.spawnAt(op.x, op.z, s.colorHex);
+          events.push({
+            t: 'os',
+            id: spawned.id,
+            x: round1(spawned.x),
+            z: round1(spawned.z),
+            c: spawned.colorHex,
+          });
+        }
+        events.push({
+          t: 'd',
+          id: s.id,
+          killer: null,
+          reason: result.death.reason,
+        });
+        continue;
+      }
+
       if (result.eatResult) {
         events.push({ t: 'oe', id: result.eatResult.eaten.id });
         events.push({

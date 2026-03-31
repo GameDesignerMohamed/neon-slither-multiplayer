@@ -197,8 +197,14 @@ export class ServerSnake {
     // Boundary kill
     const distToCenter = Math.hypot(this.pos.x, this.pos.z);
     if (distToCenter > WORLD_RADIUS) {
-      this.kill('Boundary');
-      return null;
+      return {
+        droppedOrb: null,
+        eatResult: null,
+        death: {
+          reason: 'Boundary',
+          orbPositions: this.kill('Boundary'),
+        },
+      };
     }
 
     // Update path trail
@@ -263,7 +269,7 @@ export class ServerSnake {
       this._boostDropAcc *= Math.pow(0.3, dt);
     }
 
-    return { droppedOrb, eatResult };
+    return { droppedOrb, eatResult, death: null };
   }
 
   _updateSegmentPositions() {
