@@ -234,7 +234,7 @@ export class ServerSnake {
     // Eat orbs
     const eatResult = orbField.tryEat(this.pos, HEAD_RADIUS);
     if (eatResult) {
-      this.targetSegments += 2;
+      this.targetSegments += 1;
     }
 
     // Boost mass loss

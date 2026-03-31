@@ -175,6 +175,33 @@ describe('ServerSnake movement', () => {
     assert.equal(snake.targetSegments, 10);
     assert.equal(snake.kills, 0);
   });
+
+  it('should gain exactly one segment target when eating one orb', () => {
+    const orbs = makeOrbField();
+    const target = orbs.orbs[0];
+    orbs.rebuildHash();
+
+    const snake = makeSnake('s4', {
+      x: target.x,
+      z: target.z,
+      heading: 0,
+      initialSegments: 10,
+    });
+    const hash = makeSnakeHash();
+
+    const beforeTarget = snake.targetSegments;
+    const eatResult = snake.update(0, orbs, hash);
+
+    assert.ok(eatResult?.eatResult, 'Snake should eat the orb it starts on');
+    assert.equal(
+      snake.targetSegments,
+      beforeTarget + 1,
+      'One orb should add exactly one target segment'
+    );
+
+    snake.update(0.05, orbs, hash);
+    assert.equal(snake.segmentCount, 11);
+  });
 });
 
 // ---------------------------------------------------------------------------
