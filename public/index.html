@@ -953,8 +953,9 @@
             buf.push(now, sd);
           }
 
-          // Ensure renderer exists
-          this._getOrCreateRenderer(sd.id, sd.color, sd.name);
+          // A live snapshot is authoritative; re-show snakes that are present.
+          const renderer = this._getOrCreateRenderer(sd.id, sd.color, sd.name);
+          renderer.setVisible(true);
         }
 
         // Process events
