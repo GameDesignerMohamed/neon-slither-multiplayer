@@ -10,3 +10,6 @@ Original prompt: when I respawn I can't see other players
 
 - Patched client snapshot handling so authoritative alive snapshots re-show hidden renderers, preventing remote snakes from staying invisible after respawn.
 - Verification: `npm test` passes. Browser verification was attempted against a local server on port 3001, but the Playwright browser binary was unavailable without adding extra project dependencies.
+
+- Hid the touch-mode watermark text instead of replacing it with "Drag to steer • Hold boost".
+- Global keyboard input now ignores keydown capture while typing into editable fields, so W/A/S/D can be entered into the name input without being swallowed by game controls.

@@ -301,6 +301,12 @@
       return a + delta * t;
     }
 
+    function isEditableTarget(target) {
+      if (!(target instanceof HTMLElement)) return false;
+      const tag = target.tagName;
+      return tag === 'INPUT' || tag === 'TEXTAREA' || target.isContentEditable;
+    }
+
     // =========================================================================
     //  Input
     // =========================================================================
@@ -320,13 +326,16 @@
       }
       onKey(e, isDown) {
         const k = e.code;
+        const typingInField = isEditableTarget(e.target);
+        if (typingInField && isDown) return;
+
         if (['ArrowLeft', 'KeyA'].includes(k)) this.left = isDown;
         if (['ArrowRight', 'KeyD'].includes(k)) this.right = isDown;
         if (['ArrowUp', 'KeyW'].includes(k)) this.up = isDown;
         if (['ArrowDown', 'KeyS'].includes(k)) this.down = isDown;
         if (k === 'Space') this.keyboardBoost = isDown;
         this.boost = this.keyboardBoost || this.touchBoost;
-        if (['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'KeyW', 'KeyA', 'KeyS', 'KeyD', 'Space'].includes(k)) {
+        if (!typingInField && ['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'KeyW', 'KeyA', 'KeyS', 'KeyD', 'Space'].includes(k)) {
           e.preventDefault();
         }
       }
@@ -928,10 +937,11 @@
       _applyTouchMode() {
         document.body.classList.toggle('touch-mode', this.isTouchDevice);
         if (this.isTouchDevice) {
-          this.ui.watermark.textContent = 'Drag to steer • Hold boost';
+          this.ui.watermark.style.display = 'none';
           this.ui.help.innerHTML = '<b>Mobile:</b> Drag the left pad to steer, hold <b>Boost</b> on the right, and avoid the glowing boundary.';
           return;
         }
+        this.ui.watermark.style.display = '';
         this.ui.watermark.innerHTML = this.defaultWatermarkHTML;
         this.ui.help.innerHTML = this.defaultHelpHTML;
       }
