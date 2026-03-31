@@ -17,7 +17,7 @@ export const BOOST_MULT = 1.75;
 export const TURN_RATE = 2.6;
 export const BOOST_MASS_LOSS_PER_SEC = 2.1;
 export const BOOST_MIN_LENGTH = 18;
-export const AI_COUNT = 3;
+export const AI_COUNT = 0;
 export const CELL_SIZE = 6.0;
 
 // ---- Utility functions ----
@@ -115,7 +115,8 @@ export class ServerSnake {
     this._boostLossAcc = 0;
     this._boostDropAcc = 0;
 
-    this.segmentCount = opts.initialSegments ?? 26;
+    this.spawnSegments = opts.initialSegments ?? 26;
+    this.segmentCount = this.spawnSegments;
     this.targetSegments = this.segmentCount;
 
     // Path trail for body reconstruction (newest at index 0)
@@ -436,8 +437,10 @@ export class ServerSnake {
     this.boosting = false;
     this._boostLossAcc = 0;
     this._boostDropAcc = 0;
+    this.inputSteer = 0;
+    this.inputBoost = false;
 
-    this.targetSegments = randInt(22, 36);
+    this.targetSegments = this.spawnSegments;
     this.segmentCount = this.targetSegments;
 
     // Reset path

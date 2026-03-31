@@ -154,6 +154,27 @@ describe('ServerSnake movement', () => {
       'Boundary death should return orb positions for server events'
     );
   });
+
+  it('should respawn at its original starting length', () => {
+    const snake = makeSnake('s3', {
+      x: 0,
+      z: 0,
+      heading: 0,
+      initialSegments: 10,
+    });
+
+    snake.segmentCount = 37;
+    snake.targetSegments = 37;
+    snake.kills = 4;
+    snake.kill('Collision');
+
+    snake.respawn(5, -3, Math.PI / 2);
+
+    assert.equal(snake.alive, true);
+    assert.equal(snake.segmentCount, 10);
+    assert.equal(snake.targetSegments, 10);
+    assert.equal(snake.kills, 0);
+  });
 });
 
 // ---------------------------------------------------------------------------
